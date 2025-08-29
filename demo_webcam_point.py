@@ -28,7 +28,7 @@ predictor = build_sam2_camera_predictor(model_cfg, sam2_checkpoint)
 point = None
 point_selected = False
 if_init = False
-random_color = True
+random_color = False
 
 # 마우스 콜백 함수
 def collect_point(event, x, y, flags, param):
@@ -88,8 +88,14 @@ while cap.isOpened():
                 colored_mask[:, :, c] = out_mask[:, :, 0] * color[c]
         else:
             # 단색 흰색 마스크
-            out_mask = (out_mask_logits[0] > 0.0).permute(1, 2, 0).cpu().numpy().astype(np.uint8) * 255
-            colored_mask = cv2.cvtColor(out_mask, cv2.COLOR_GRAY2RGB)
+            #(원래코드)out_mask = (out_mask_logits[0] > 0.0).permute(1, 2, 0).cpu().numpy().astype(np.uint8) * 255
+            
+            #(원랰코드)colored_mask = cv2.cvtColor(out_mask, cv2.COLOR_GRAY2RGB)
+            mask_color = (0, 0, 255)
+
+            bin_mask = (out_mask_logits[0] > 0.0).permute(1,2,0).cpu().numpy().astype(np.uint8)
+
+            colored_mask = bin_mask * np.array(mask_color, dtype=np.uint8)
 
         # 전체 마스크에 추가
         all_mask = cv2.addWeighted(all_mask, 1, colored_mask, 0.5, 0)

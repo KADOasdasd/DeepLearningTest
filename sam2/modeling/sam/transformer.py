@@ -245,12 +245,11 @@ class Attention(nn.Module):
         v = self._separate_heads(v, self.num_heads)
 
         dropout_p = self.dropout_p if self.training else 0.0
-        # Attention
+        # Attention — **force math backend only** (Windows + PyTorch wheel 환경 호환)
         with torch.backends.cuda.sdp_kernel(
-            enable_flash=USE_FLASH_ATTN,
-            # if Flash attention kernel is off, then math kernel needs to be enabled
-            enable_math=(OLD_GPU and dropout_p > 0.0) or MATH_KERNEL_ON,
-            enable_mem_efficient=OLD_GPU,
+            enable_flash=False,
+            enable_math=True,
+            enable_mem_efficient=False,
         ):
             out = F.scaled_dot_product_attention(q, k, v, dropout_p=dropout_p)
 
@@ -312,12 +311,11 @@ class RoPEAttention(Attention):
         )
 
         dropout_p = self.dropout_p if self.training else 0.0
-        # Attention
+        # Attention — **force math backend only** (Windows + PyTorch wheel 환경 호환)
         with torch.backends.cuda.sdp_kernel(
-            enable_flash=USE_FLASH_ATTN,
-            # if Flash attention kernel is off, then math kernel needs to be enabled
-            enable_math=(OLD_GPU and dropout_p > 0.0) or MATH_KERNEL_ON,
-            enable_mem_efficient=OLD_GPU,
+            enable_flash=False,
+            enable_math=True,
+            enable_mem_efficient=False,
         ):
             out = F.scaled_dot_product_attention(q, k, v, dropout_p=dropout_p)
 
